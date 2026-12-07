@@ -41,9 +41,14 @@ function switchView(viewId) {
         "suppliers": "🏪 &nbsp; SUKI SUPPLIERS"
     };
     document.getElementById("currentViewTitle").innerHTML = viewTitles[viewId] || "🍳 &nbsp; PN KITCHEN";
-
+     
     if (viewId === "inventory") renderInventoryTable();
-    if (viewId === "dashboard") renderRiceCookerStock();
+
+if (viewId === "dashboard") {
+    updateDashboardMetrics();
+    renderRiceCookerStock();
+}
+    
     if (viewId === "book-usage") renderUsageLogsTable();
     if (viewId === "deliveries") renderDeliveriesTable();
     if (viewId === "menu-planner") renderWeeklyMenuTable();

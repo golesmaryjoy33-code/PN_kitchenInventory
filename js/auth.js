@@ -126,8 +126,12 @@ function enterDashboard(user) {
     document.getElementById("dropdownAvatar").textContent = initial;
     document.getElementById("dropdownFullName").textContent = displayName;
 
-    document.getElementById("dropdownEmail").textContent =
+   const dropdownUsername = document.getElementById("dropdownUsername");
+
+if (dropdownUsername) {
+    dropdownUsername.textContent =
         `${user.email} (${user.role === "coordinator" ? "Coordinator" : "Staff"})`;
+}
 
     if (typeof window.loadProfilePicture === "function") {
         window.loadProfilePicture(user.email);
