@@ -93,3 +93,153 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 });
+
+// ========================================
+// EDIT PROFILE
+// ========================================
+
+// OPEN EDIT PROFILE MODAL
+function openEditProfile() {
+
+    if (!currentLoggedInUser) {
+        alert("No user is currently logged in.");
+        return;
+    }
+
+    const modal = document.getElementById("editProfileModal");
+    const usernameInput = document.getElementById("editUsername");
+    const errorMessage = document.getElementById("editProfileError");
+
+    // Display the current username
+    usernameInput.value = currentLoggedInUser.name || "";
+
+    // Clear previous errors
+    errorMessage.textContent = "";
+
+    // Show modal
+    modal.style.display = "flex";
+}
+
+
+// CLOSE EDIT PROFILE MODAL
+function closeEditProfile() {
+
+    const modal = document.getElementById("editProfileModal");
+
+    modal.style.display = "none";
+
+}
+
+
+// SAVE PROFILE CHANGES
+
+function saveProfileChanges() {
+
+    console.log("1. Save function started.");
+
+    const usernameInput = document.getElementById("editUsername");
+    const errorMessage = document.getElementById("editProfileError");
+
+    const newName = usernameInput.value.trim();
+
+    // VALIDATION
+    if (!newName) {
+        errorMessage.textContent = "Name cannot be empty.";
+        return;
+    }
+
+    if (newName.length < 3 || newName.length > 50) {
+        errorMessage.textContent = "Name must contain 3 to 50 characters.";
+        return;
+    }
+
+    // CHECK CURRENT USER
+    if (typeof currentLoggedInUser === "undefined" || !currentLoggedInUser) {
+        errorMessage.textContent = "No logged-in account found.";
+        console.error("Current user is missing.");
+        return;
+    }
+
+    console.log("2. Current user:", currentLoggedInUser);
+
+    try {
+
+        // GET REGISTERED USERS
+        const users = getUsers();
+
+        console.log("3. Registered users:", users);
+
+        if (!Array.isArray(users)) {
+            throw new Error("getUsers() did not return an array.");
+        }
+
+        // FIND THE CURRENT USER USING EMAIL
+        const userIndex = users.findIndex(user =>
+            user.email &&
+            currentLoggedInUser.email &&
+            user.email.trim().toLowerCase() ===
+            currentLoggedInUser.email.trim().toLowerCase()
+        );
+
+        console.log("4. User index:", userIndex);
+
+        if (userIndex === -1) {
+            errorMessage.textContent = "Account not found in registered users.";
+            return;
+        }
+
+        // UPDATE THE EXISTING NAME
+        users[userIndex].name = newName;
+
+        // SAVE TO LOCALSTORAGE
+        saveUsers(users);
+
+        console.log("5. Updated users:", getUsers());
+
+        // UPDATE CURRENT LOGGED-IN USER
+        currentLoggedInUser = users[userIndex];
+
+        // UPDATE DASHBOARD DISPLAY
+        const userDisplay = document.getElementById("userDisplay");
+        const dropdownFullName = document.getElementById("dropdownFullName");
+        const userAvatar = document.getElementById("userAvatar");
+        const dropdownAvatar = document.getElementById("dropdownAvatar");
+        const greeting = document.getElementById("dashboardGreeting");
+
+        if (userDisplay) userDisplay.textContent = newName;
+        if (dropdownFullName) dropdownFullName.textContent = newName;
+
+        const initial = newName.charAt(0).toUpperCase();
+
+        if (userAvatar) userAvatar.textContent = initial;
+        if (dropdownAvatar) dropdownAvatar.textContent = initial;
+
+        if (greeting) {
+            greeting.textContent = `Welcome back, ${newName}!`;
+        }
+
+        // CLOSE MODAL
+        closeEditProfile();
+
+        // SUCCESS MESSAGE
+        if (typeof showToast === "function") {
+            showToast("Profile updated successfully!");
+        } else {
+            alert("Profile updated successfully!");
+        }
+
+        console.log("6. Profile successfully updated.");
+
+    } catch (error) {
+
+        console.error("PROFILE UPDATE ERROR:", error);
+
+        errorMessage.textContent =
+            "Unable to update profile: " + error.message;
+    }
+}
+
+// MAKE EDIT PROFILE FUNCTIONS ACCESSIBLE FROM HTML
+window.openEditProfile = openEditProfile;
+window.closeEditProfile = closeEditProfile;
+window.saveProfileChanges = saveProfileChanges;

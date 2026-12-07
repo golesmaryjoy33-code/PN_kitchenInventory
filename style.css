@@ -355,6 +355,36 @@ button {
 .profile-dropdown-item.danger { color: var(--red); }
 .profile-dropdown-item.danger:hover { background: #fef2f2; }
 
+#editProfileModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+#editProfileModal .modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+}
+
+#editProfileModal input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    box-sizing: border-box;
+}
+
+#editProfileError {
+    color: red;
+    font-size: 12px;
+}
+
 /* DASHBOARD BODY */
 .dashboard-body { padding: 18px 24px; display: flex; flex-direction: column; gap: 14px; }
 

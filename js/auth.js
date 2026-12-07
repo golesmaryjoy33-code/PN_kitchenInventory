@@ -17,24 +17,18 @@ function saveUsers(users) {
     localStorage.setItem(USERS_KEY, JSON.stringify(users));
 }
 
+
 /* ========================================
-   REMOVE OLD DEMO ACCOUNTS
+   EMAIL FORMAT VALIDATION
    ======================================== */
 
-function removeOldDemoAccounts() {
-    const demoUsernames = ["tina", "coord1", "coord2"];
-    const users = getUsers();
+function validateEmail(email) {
+    const emailPattern =
+        /^(?=.{1,254}$)[a-zA-Z0-9_%+-]+(?:\.[a-zA-Z0-9_%+-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,}$/;
 
-    const filteredUsers = users.filter(user =>
-        !user ||
-        typeof user.username !== "string" ||
-        !demoUsernames.includes(user.username.trim().toLowerCase())
-    );
-
-    if (filteredUsers.length !== users.length) {
-        saveUsers(filteredUsers);
-    }
+    return emailPattern.test(email.trim());
 }
+
 
 /* ========================================
    LOGIN / SIGNUP TAB
@@ -120,7 +114,7 @@ function applyRolePermissions(user) {
 function enterDashboard(user) {
     currentLoggedInUser = user;
 
-    const displayName = user.name || user.username;
+    const displayName = user.name || user.email;
     const initial = displayName.charAt(0).toUpperCase();
 
     document.getElementById("loginPage").style.display = "none";
@@ -132,17 +126,17 @@ function enterDashboard(user) {
     document.getElementById("dropdownAvatar").textContent = initial;
     document.getElementById("dropdownFullName").textContent = displayName;
 
-    document.getElementById("dropdownUsername").textContent =
-        `@${user.username} (${user.role === "coordinator" ? "Coordinator" : "Staff"})`;
+    document.getElementById("dropdownEmail").textContent =
+        `${user.email} (${user.role === "coordinator" ? "Coordinator" : "Staff"})`;
 
     if (typeof window.loadProfilePicture === "function") {
-        window.loadProfilePicture(user.username);
+        window.loadProfilePicture(user.email);
     }
 
     document.getElementById("dashboardGreeting").textContent =
         `Welcome back, ${displayName}! 🌿`;
 
-    sessionStorage.setItem(SESSION_KEY, user.username);
+    sessionStorage.setItem(SESSION_KEY, user.email);
 
     refreshSystemData();
     applyRolePermissions(user);
@@ -191,17 +185,17 @@ function switchAccount() {
     document.getElementById("dropdownAvatar").textContent = "?";
 
     document.getElementById("dropdownFullName").textContent = "";
-    document.getElementById("dropdownUsername").textContent = "";
+    document.getElementById("dropdownEmail").textContent = "";
 
     document.getElementById("dashboardApp").style.display = "none";
     document.getElementById("loginPage").style.display = "grid";
 
-    document.getElementById("username").value = "";
+    document.getElementById("email").value = "";
     document.getElementById("password").value = "";
 
     showAuthTab("login");
 
-    document.getElementById("username").focus();
+    document.getElementById("email").focus();
 
     showToast("Please log in using your registered account.");
 }
@@ -248,12 +242,12 @@ function triggerLogout() {
     document.getElementById("dashboardApp").style.display = "none";
     document.getElementById("loginPage").style.display = "grid";
 
-    document.getElementById("username").value = "";
+    document.getElementById("email").value = "";
     document.getElementById("password").value = "";
 
     showAuthTab("login");
 
-    document.getElementById("username").focus();
+    document.getElementById("email").focus();
 
     showToast("Logged out successfully.");
 }
@@ -265,7 +259,9 @@ function triggerLogout() {
 function initAuth() {
 
     // Remove previously saved demo accounts.
+   if (typeof removeOldDemoAccounts === "function") {
     removeOldDemoAccounts();
+}
 
     const loginForm = document.getElementById("loginForm");
     const signupForm = document.getElementById("signupForm");
@@ -280,6 +276,80 @@ function initAuth() {
         e.preventDefault();
         showAuthTab("login");
     });
+    /* ========================================
+   EDIT USER PROFILE
+   ======================================== */
+
+function openEditProfile() {
+    if (!currentLoggedInUser) return;
+
+    document.getElementById("editUsername").value =
+        currentLoggedInUser.name || "";
+
+    document.getElementById("editProfileError").textContent = "";
+
+    document.getElementById("editProfileModal").style.display = "flex";
+}
+
+function closeEditProfile() {
+    document.getElementById("editProfileModal").style.display = "none";
+}
+
+function saveProfileChanges() {
+    const newName = document
+        .getElementById("editUsername")
+        .value.trim();
+
+    const errorBox = document.getElementById("editProfileError");
+
+    if (!newName) {
+        errorBox.textContent = "Please enter your username.";
+        return;
+    }
+
+    if (newName.length < 2 || newName.length > 50) {
+        errorBox.textContent =
+            "Username must be between 2 and 50 characters.";
+        return;
+    }
+
+    // Get all registered users
+    const users = getUsers();
+
+    // Find the currently logged-in account
+    const userIndex = users.findIndex(user =>
+        user.email === currentLoggedInUser.email
+    );
+
+    if (userIndex === -1) {
+        errorBox.textContent = "User account not found.";
+        return;
+    }
+
+    // Update username
+    users[userIndex].name = newName;
+
+    // Save updated users
+    saveUsers(users);
+
+    // Update current logged-in user
+    currentLoggedInUser = users[userIndex];
+
+    // Update dashboard display
+    const initial = newName.charAt(0).toUpperCase();
+
+    document.getElementById("userDisplay").textContent = newName;
+    document.getElementById("userAvatar").textContent = initial;
+    document.getElementById("dropdownAvatar").textContent = initial;
+    document.getElementById("dropdownFullName").textContent = newName;
+
+    // Refresh user list if available
+    displayUserList();
+
+    closeEditProfile();
+
+    showToast("Username updated successfully!");
+}
 
     /* SHOW / HIDE PASSWORD */
 
@@ -309,8 +379,8 @@ function initAuth() {
 
         const errorBox = document.getElementById("loginError");
 
-        const usernameInput = document
-            .getElementById("username")
+        const emailInput = document
+            .getElementById("email")
             .value.trim().toLowerCase();
 
         const passwordInput = document
@@ -318,23 +388,23 @@ function initAuth() {
             .value;
 
         // Check empty fields
-        if (!usernameInput || !passwordInput) {
+        if (!emailInput || !passwordInput) {
             errorBox.textContent =
-                "Please enter both your username and password.";
+                "Please enter both your email and password.";
             return;
         }
 
         // Get saved registered accounts
         const users = getUsers();
 
-        // Find registered username
+        // Find registered email
         const user = users.find(u =>
             u &&
-            typeof u.username === "string" &&
-            u.username.trim().toLowerCase() === usernameInput
+            typeof u.email === "string" &&
+            u.email.trim().toLowerCase() === emailInput
         );
 
-        // Reject unregistered username
+        // Reject unregistered email
         if (!user) {
             errorBox.textContent =
                 "Account not found. Please register first.";
@@ -358,12 +428,12 @@ function initAuth() {
         // Successful login
         errorBox.textContent = "";
 
-        document.getElementById("username").value = "";
+        document.getElementById("email").value = "";
         document.getElementById("password").value = "";
 
         enterDashboard(user);
 
-        showToast(`Logged in as ${user.name || user.username}!`);
+        showToast(`Logged in as ${user.name || user.email}!`);
     });
 
     /* ========================================
@@ -380,9 +450,9 @@ function initAuth() {
 
         const role = document.getElementById("signupRole").value;
 
-        const username = document
-            .getElementById("signupUsername")
-            .value.trim().toLowerCase();
+        const email = document
+    .getElementById("signupEmail")
+    .value.trim().toLowerCase();
 
         const password = document.getElementById("signupPassword").value;
 
@@ -394,12 +464,12 @@ function initAuth() {
             return;
         }
 
-        // Validate username
-        if (!/^[a-z0-9_]{3,}$/.test(username)) {
-            errorBox.textContent =
-                "Username must be at least 3 characters (letters, numbers, underscore).";
-            return;
-        }
+// Validate email format
+if (!validateEmail(email)) {
+    errorBox.textContent =
+        "Invalid email format. Please enter a valid email address.";
+    return;
+}
 
         // Validate password
         if (password.length < 6) {
@@ -419,8 +489,8 @@ function initAuth() {
 
         const existingUser = users.find(u =>
             u &&
-            typeof u.username === "string" &&
-            u.username.trim().toLowerCase() === username
+            typeof u.email === "string" &&
+            u.email.trim().toLowerCase() === email
         );
 
         if (existingUser) {
@@ -430,7 +500,7 @@ function initAuth() {
             document.getElementById("loginError").textContent =
                 "This account is already registered. Please log in instead.";
 
-            document.getElementById("username").value = "";
+            document.getElementById("email").value = "";
             document.getElementById("password").value = "";
 
             return;
@@ -438,7 +508,7 @@ function initAuth() {
 
         // Create new registered account
         const newUser = {
-            username: username,
+           email: email,
             name: name,
             password: password,
             role: role
@@ -458,10 +528,10 @@ function initAuth() {
         showAuthTab("login");
 
         // Keep login fields empty
-        document.getElementById("username").value = "";
+        document.getElementById("email").value = "";
         document.getElementById("password").value = "";
 
-        document.getElementById("username").focus();
+        document.getElementById("email").focus();
 
         showToast(`Account created for ${name}! Please log in.`);
     });
@@ -480,8 +550,8 @@ function initAuth() {
 
         const found = getUsers().find(u =>
             u &&
-            typeof u.username === "string" &&
-            u.username.toLowerCase() === activeSessionUser.toLowerCase()
+            typeof u.email === "string" &&
+            u.email.toLowerCase() === activeSessionUser.toLowerCase()
         );
 
         if (found) {
@@ -497,7 +567,7 @@ function initAuth() {
     document.getElementById("loginPage").style.display = "grid";
     document.getElementById("dashboardApp").style.display = "none";
 
-    document.getElementById("username").value = "";
+    document.getElementById("email").value = "";
     document.getElementById("password").value = "";
 
     showAuthTab("login");
@@ -507,7 +577,10 @@ function initAuth() {
    CLEAR LOGIN FIELDS ON PAGE LOAD
    ======================================== */
 
+
 document.addEventListener("DOMContentLoaded", function () {
-    document.getElementById("username").value = "";
+    initAuth();
+
+    document.getElementById("email").value = "";
     document.getElementById("password").value = "";
 });

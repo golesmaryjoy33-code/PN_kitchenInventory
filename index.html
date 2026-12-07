@@ -80,7 +80,7 @@
                     </form>
 
                     <p style="margin-top: 14px; font-size: 12px; text-align: center; color: var(--muted);">
-                        New Student Coordinator? <a href="#" id="goSignup" style="color: var(--accent); font-weight: bold;">Register here</a>
+                        No Account yet? <a href="#" id="goSignup" style="color: var(--accent); font-weight: bold;">Register here</a>
                     </p>
                 </div>
 
@@ -123,17 +123,7 @@
                     </p>
                 </div>
 
-                <div class="login-divider">
-                    <span></span>
-                    <small>QUICK DEMO ACCOUNTS</small>
-                    <span></span>
-                </div>
-
-                <div class="demo-accounts-box">
-                    <div><b>Staff (Full Access):</b> <code>tina</code> / <code>pn12345</code></div>
-                    <div><b>1st Yr Coordinator:</b> <code>coord1</code> / <code>pn12345</code></div>
-                    <div><b>2nd Yr Coordinator:</b> <code>coord2</code> / <code>pn12345</code></div>
-                </div>
+                
             </div>
         </div>
     </section>
@@ -218,8 +208,11 @@
 
         <div class="profile-user-info">
             <h4 id="dropdownFullName">Tina</h4>
-            <small id="dropdownUsername">@tina</small>
+            <small id="dropdownUsername"></small>
         </div>
+        <button type="button" onclick="openEditProfile()">
+    Edit Profile
+</button>
 
     </div>
 
@@ -271,6 +264,7 @@
                             <h2 id="dashboardGreeting">Welcome back, Tina! 🌿</h2>
                             <p>Real-time overview of kitchen supplies, coordinator deliveries, and weekly budget.</p>
                         </div>
+                        
                         <div class="banner-actions">
                             <button type="button" onclick="openModal('addIngredientModal')" class="btn-light">+ Add Ingredient</button>
                             <button type="button" onclick="openDeliveryModal()" class="btn-accent-delivery">+ Log Delivery Receipt</button>
@@ -978,6 +972,34 @@
             <p style="margin-bottom: 10px;"><b>4. Weekly Report:</b> Ate Tina opens <i>Weekly Reports</i> and clicks <b>Print / Save Weekly Report</b> for PN staff—no manual rewriting!</p>
         </div>
     </div>
+
+  <!-- EDIT PROFILE MODAL -->
+<div id="editProfileModal" class="modal" style="display: none;">
+    <div class="modal-content">
+
+        <h2>Edit Profile</h2>
+
+        <label for="editUsername">Username</label>
+        <input
+            type="text"
+            id="editUsername"
+            placeholder="Enter your new username"
+            maxlength="50"
+            required
+        >
+
+        <p id="editProfileError" class="login-error" role="alert"></p>
+
+        <button type="button" onclick="saveProfileChanges()">
+            Save Changes
+        </button>
+
+        <button type="button" onclick="closeEditProfile()">
+            Cancel
+        </button>
+
+    </div>
+</div>
 
     <!-- PN KITCHEN JAVASCRIPT FILES -->
 <script src="js/config-data.js" defer></script>
