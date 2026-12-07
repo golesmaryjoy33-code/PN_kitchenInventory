@@ -1,0 +1,80 @@
+
+
+.sidebar {
+    position: relative;
+    transition: width 0.3s ease;
+}
+
+/* Toggle button */
+.sidebar-toggle {
+    display: block;
+    margin: 10px 17px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 22px;
+    cursor: pointer;
+    text-align: left;
+}
+
+.sidebar-toggle:hover {
+    background: rgba(92, 88, 88, 0.12);
+}
+
+/* Collapsed sidebar */
+.sidebar.collapsed {
+    width: 95px;
+    min-width: 95px;
+}
+
+/* Hide brand text */
+.sidebar.collapsed .brand h3,
+.sidebar.collapsed .brand small {
+    display: none;
+}
+
+/* Center brand logo */
+.sidebar.collapsed .brand {
+    justify-content: right;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+.sidebar.collapsed .sidebar-logo-img {
+    margin: 0;
+}
+
+/* Hide menu heading */
+.sidebar.collapsed .menu-label {
+    display: none;
+}
+
+/* Navigation links */
+.sidebar.collapsed .nav-link {
+    justify-content: center;
+    font-size: 0;
+    padding: 9px 5px;
+}
+
+/* Keep navigation icons visible */
+.sidebar.collapsed .nav-link .utensil-icon {
+    font-size: 20px;
+    margin: 0;
+}
+
+/* Hide help box */
+.sidebar.collapsed .help-box {
+    display: none;
+}
+
+/* Hide logout text but keep button */
+.sidebar.collapsed .logout-button {
+    font-size: 0;
+    text-align: center;
+}
+
+.sidebar.collapsed .logout-button::first-letter {
+    font-size: 20px;
+}

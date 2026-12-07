@@ -10,6 +10,11 @@ function initNavigation() {
     });
 
     document.getElementById("openHelpBtn").addEventListener("click", () => openModal("helpModal"));
+
+// Initialize sidebar toggle
+    initSidebarToggle();
+    
+
 }
 
 function switchView(viewId) {
@@ -64,4 +69,32 @@ function switchMenuCycle(cycleVal) {
 
 function printWeeklyReport() {
     window.print();
+}
+
+
+
+/* ========================================
+   COLLAPSIBLE SIDEBAR TOGGLE
+======================================== */
+
+function initSidebarToggle() {
+
+    const sidebar = document.querySelector(".sidebar");
+    const toggleButton = document.getElementById("sidebarToggle");
+
+    if (!sidebar || !toggleButton) return;
+
+    toggleButton.addEventListener("click", function () {
+
+        sidebar.classList.toggle("collapsed");
+
+        const isCollapsed = sidebar.classList.contains("collapsed");
+
+        toggleButton.textContent = isCollapsed ? "☰" : "☰";
+
+        toggleButton.title = isCollapsed
+            ? "Expand Sidebar"
+            : "Collapse Sidebar";
+
+    });
 }

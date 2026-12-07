@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PN Kitchen | Smart Inventory System</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="toggle.css">
 </head>
 <body>
 
@@ -132,16 +133,27 @@
     <!-- MAIN APP DASHBOARD -->
     <div class="app" id="dashboardApp" style="display: none;">
 
-        <!-- SIDEBAR MENU -->
+      
+
+      <!--sidebar menu-->
         <aside class="sidebar">
-            <div class="brand">
+
+
+    <div class="brand">
                 <img src="logo.png" alt="PN Logo" class="sidebar-logo-img">
                 <div>
                     <h3>PN Kitchen</h3>
                     <small id="sidebarRoleBadge">Smart Inventory System</small>
+    
                 </div>
+                                 <!--sidebar toggle button-->
+            <button type="button" id="sidebarToggle" class="sidebar-toggle">
+    ☰
+</button>
             </div>
 
+    
+    
             <p class="menu-label">🍴 KITCHEN STATION MENU</p>
             <nav id="sidebarNav">
                 <a href="#" class="nav-link staff-only active" data-view="dashboard">
@@ -181,6 +193,8 @@
 
             <button type="button" id="logoutButton" class="logout-button">🔒 Log Out</button>
         </aside>
+
+
 
         <!-- MAIN CONTENT AREA -->
         <main class="main-content">
