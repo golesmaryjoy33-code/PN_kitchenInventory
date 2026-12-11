@@ -256,6 +256,24 @@ function triggerLogout() {
     showToast("Logged out successfully.");
 }
 
+
+
+
+function togglePasswordVisibility(inputId, button) {
+    const passwordInput = document.getElementById(inputId);
+
+    if (!passwordInput) {
+        console.error("Password input not found:", inputId);
+        return;
+    }
+
+    const showPassword = passwordInput.type === "password";
+
+    passwordInput.type = showPassword ? "text" : "password";
+    button.textContent = showPassword ? "Hide" : "Show";
+}
+
+
 /* ========================================
    INITIALIZE AUTHENTICATION
    ======================================== */
@@ -280,98 +298,48 @@ function initAuth() {
         e.preventDefault();
         showAuthTab("login");
     });
-    /* ========================================
-   EDIT USER PROFILE
-   ======================================== */
 
-function openEditProfile() {
-    if (!currentLoggedInUser) return;
 
-    document.getElementById("editUsername").value =
-        currentLoggedInUser.name || "";
 
-    document.getElementById("editProfileError").textContent = "";
 
-    document.getElementById("editProfileModal").style.display = "flex";
-}
+/* ========================================
+   SHOW / HIDE PASSWORD
+======================================== */
 
-function closeEditProfile() {
-    document.getElementById("editProfileModal").style.display = "none";
-}
+function initPasswordToggles() {
 
-function saveProfileChanges() {
-    const newName = document
-        .getElementById("editUsername")
-        .value.trim();
+    const passwordToggles = [
+        {
+            buttonId: "togglePassword",
+            inputId: "password"
+        },
+        {
+            buttonId: "toggleSignupPassword",
+            inputId: "signupPassword"
+        }
+    ];
 
-    const errorBox = document.getElementById("editProfileError");
+    passwordToggles.forEach(({ buttonId, inputId }) => {
 
-    if (!newName) {
-        errorBox.textContent = "Please enter your username.";
-        return;
-    }
-
-    if (newName.length < 2 || newName.length > 50) {
-        errorBox.textContent =
-            "Username must be between 2 and 50 characters.";
-        return;
-    }
-
-    // Get all registered users
-    const users = getUsers();
-
-    // Find the currently logged-in account
-    const userIndex = users.findIndex(user =>
-        user.email === currentLoggedInUser.email
-    );
-
-    if (userIndex === -1) {
-        errorBox.textContent = "User account not found.";
-        return;
-    }
-
-    // Update username
-    users[userIndex].name = newName;
-
-    // Save updated users
-    saveUsers(users);
-
-    // Update current logged-in user
-    currentLoggedInUser = users[userIndex];
-
-    // Update dashboard display
-    const initial = newName.charAt(0).toUpperCase();
-
-    document.getElementById("userDisplay").textContent = newName;
-    document.getElementById("userAvatar").textContent = initial;
-    document.getElementById("dropdownAvatar").textContent = initial;
-    document.getElementById("dropdownFullName").textContent = newName;
-
-    // Refresh user list if available
-    displayUserList();
-
-    closeEditProfile();
-
-    showToast("Username updated successfully!");
-}
-
-    /* SHOW / HIDE PASSWORD */
-
-    [["togglePassword", "password"],
-     ["toggleSignupPassword", "signupPassword"]].forEach(([btnId, inputId]) => {
-
-        const btn = document.getElementById(btnId);
+        const button = document.getElementById(buttonId);
         const input = document.getElementById(inputId);
 
-        if (!btn || !input) return;
+        if (!button || !input) {
+            console.warn("Password toggle elements not found:", buttonId, inputId);
+            return;
+        }
 
-        btn.addEventListener("click", () => {
-            const isPass = input.type === "password";
+        button.addEventListener("click", function () {
 
-            input.type = isPass ? "text" : "password";
-            btn.textContent = isPass ? "Hide" : "Show";
+            const isHidden = input.type === "password";
+
+            input.type = isHidden ? "text" : "password";
+            button.textContent = isHidden ? "Hide" : "Show";
+
         });
+
     });
+}
 
     /* ========================================
        LOGIN VALIDATION
@@ -436,6 +404,10 @@ function saveProfileChanges() {
         document.getElementById("password").value = "";
 
         enterDashboard(user);
+
+
+        // GOOGLE SHEETS TRACKING
+        sendUserActivity(currentLoggedInUser, "Login");
 
         showToast(`Logged in as ${user.name || user.email}!`);
     });
@@ -523,6 +495,10 @@ if (!validateEmail(email)) {
         // Save account permanently in localStorage
         saveUsers(users);
 
+      // GOOGLE SHEETS TRACKING
+       sendUserActivity(newUser, "Registration");
+
+
         // Clear registration form
         signupForm.reset();
 
@@ -582,9 +558,18 @@ if (!validateEmail(email)) {
    ======================================== */
 
 
+
 document.addEventListener("DOMContentLoaded", function () {
+
+    // Initialize password visibility buttons first
+    initPasswordToggles();
+
+    // Initialize login and registration
     initAuth();
 
+    // Clear login fields
     document.getElementById("email").value = "";
     document.getElementById("password").value = "";
+
 });
+

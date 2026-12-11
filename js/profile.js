@@ -10,12 +10,13 @@ document.addEventListener("DOMContentLoaded", function () {
     const dropdownUsername = document.getElementById("dropdownUsername");
 
     // Get the username of the currently logged-in user
-    function getCurrentUsername() {
-        return dropdownUsername.textContent
-            .trim()
-            .replace("@", "")
-            .toLowerCase();
+   function getCurrentUsername() {
+    if (currentLoggedInUser && currentLoggedInUser.email) {
+        return currentLoggedInUser.email.trim().toLowerCase();
     }
+
+    return "";
+}
 
     // Display the correct profile picture for an account
     function loadProfilePicture(username) {
@@ -198,6 +199,10 @@ function saveProfileChanges() {
 
         // UPDATE CURRENT LOGGED-IN USER
         currentLoggedInUser = users[userIndex];
+        // Reload the saved profile picture using the account email
+    if (typeof window.loadProfilePicture === "function") {
+       window.loadProfilePicture(currentLoggedInUser.email);
+     }
 
         // UPDATE DASHBOARD DISPLAY
         const userDisplay = document.getElementById("userDisplay");
