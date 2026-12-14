@@ -168,24 +168,7 @@ button {
 }
 .login-divider span { flex: 1; height: 1px; background: #e2e8f0; }
 
-.demo-accounts-box {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 11px;
-    color: #475569;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.demo-accounts-box code {
-    background: #e0f2fe;
-    color: #0369a1;
-    padding: 1px 5px;
-    border-radius: 4px;
-    font-weight: bold;
-}
+
 
 /* MAIN APP & SIDEBAR */
 .app { display: flex; height: 100vh; overflow: hidden; }
