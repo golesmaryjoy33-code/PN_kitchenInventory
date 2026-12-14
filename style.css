@@ -184,36 +184,7 @@ button {
 }
 
 
-/* AVATAR & USER PROFILE TRIGGER */
-.avatar {
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    border-radius: 50%;
 
-    background: var(--accent);
-    color: white;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-weight: bold;
-    font-size: 14px;
-
-    overflow: hidden;
-
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-}
-
-.avatar.large {
-    width: 55px;
-    height: 55px;
-    min-width: 55px;
-    font-size: 20px;
-}
 
 /* PROFILE INFORMATION */
 .profile-user-info {
