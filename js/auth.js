@@ -179,6 +179,8 @@ function initProfileDropdown() {
 function switchAccount() {
     document.getElementById("profileDropdown").classList.remove("active");
 
+    sendUserActivity(currentLoggedInUser, "Logout");
+
     sessionStorage.removeItem(SESSION_KEY);
     currentLoggedInUser = null;
 
@@ -228,6 +230,8 @@ function registerNewStaff() {
 
 function triggerLogout() {
     document.getElementById("profileDropdown").classList.remove("active");
+
+    sendUserActivity(currentLoggedInUser, "Logout");
 
     // Clear only the active session.
     // Do not delete registered accounts.
