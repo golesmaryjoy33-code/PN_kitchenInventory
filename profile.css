@@ -1,0 +1,75 @@
+/* PROFILE INFORMATION */
+.profile-user-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-user-info h4 {
+    margin: 0 0 4px;
+    color: var(--deep-sky);
+}
+
+.profile-user-info small {
+    color: var(--muted);
+}
+
+.user-profile-wrapper { position: relative; }
+.user-profile-trigger {
+    display: flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 20px;
+    cursor: pointer; transition: background 0.2s ease;
+}
+.user-profile-trigger:hover { background: var(--light-sky); }
+
+.profile-dropdown {
+    position: absolute; top: calc(100% + 8px); right: 0; width: 265px;
+    background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.12); padding: 12px; display: none;
+    z-index: 1000; animation: fadeIn 0.2s ease;
+}
+.profile-dropdown.active { display: block; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+
+.profile-dropdown-header { display: flex; align-items: center; gap: 12px; padding: 6px 4px 10px; }
+.profile-dropdown-header h4 { font-size: 14px; color: var(--deep-sky); }
+.profile-dropdown-header small { color: var(--muted); }
+.profile-dropdown-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+.profile-dropdown-item {
+    width: 100%; text-align: left; padding: 9px 12px; background: transparent;
+    color: var(--text); font-size: 12px; font-weight: bold; border-radius: 6px;
+    display: flex; align-items: center; gap: 8px;
+}
+.profile-dropdown-item:hover { background: var(--light-sky); color: var(--deep-sky); }
+.profile-dropdown-item.danger { color: var(--red); }
+.profile-dropdown-item.danger:hover { background: #fef2f2; }
+
+#editProfileModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+#editProfileModal .modal-content {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+}
+
+#editProfileModal input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    box-sizing: border-box;
+}
+
+#editProfileError {
+    color: red;
+    font-size: 12px;
+}
