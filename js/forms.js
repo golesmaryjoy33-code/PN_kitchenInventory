@@ -56,6 +56,11 @@ function initForms() {
         const receiptNo = document.getElementById("delivReceiptNo").value.trim();
         const receivedBy = document.getElementById("delivReceivedBy").value;
 
+        if (!isValidPersonName(receivedBy)) {
+    showToast("Please enter a valid name for Received By. Numbers and special characters are not allowed.");
+    return;
+}
+
         if (supplierName === "__ADD_NEW__") {
             const customName = document.getElementById("customSupplierInput").value.trim();
             const customCity = document.getElementById("customSupplierCity").value.trim();
@@ -147,14 +152,31 @@ function initForms() {
         refreshSystemData();
     });
 
+    
     // 4. ADD SUPPLIER FORM
     document.getElementById("addSupplierForm").addEventListener("submit", (e) => {
         e.preventDefault();
+
         const name = document.getElementById("supName").value.trim();
         const city = document.getElementById("supCity").value.trim();
         const contact = document.getElementById("supContact").value.trim();
         const phone = document.getElementById("supPhone").value.trim();
 
+        // VALIDATE SUPPLIER NAME
+        if (!isValidPersonName(name)) {
+            showToast("Invalid supplier name! Please use letters only. Numbers and special characters are not allowed.");
+            document.getElementById("supName").focus();
+            return;
+        }
+
+        // VALIDATE CONTACT PERSON
+        if (contact && !isValidPersonName(contact)) {
+            showToast("Invalid contact name! Please enter a valid name.");
+            document.getElementById("supContact").focus();
+            return;
+        }
+
+        // CHECK DUPLICATE SUPPLIER
         if (suppliersList.some(s => s.name.toLowerCase() === name.toLowerCase())) {
             showToast("A supplier with this name already exists.");
             return;
@@ -171,6 +193,7 @@ function initForms() {
         saveSuppliers(suppliersList);
         closeModal("addSupplierModal");
         showToast(`Suki Supplier "${name}" saved!`);
+
         e.target.reset();
         refreshSystemData();
     });
@@ -215,6 +238,11 @@ function initForms() {
         const timeVal = document.getElementById("usageTimeInput").value;
         const loggedByVal = document.getElementById("usageLoggedByInput").value.trim();
 
+        if (loggedByVal && !isValidPersonName(loggedByVal)) {
+    showToast("Please enter a valid name. Numbers and special characters are not allowed.");
+    return;
+}
+
         if (isNaN(qtyUsed) || qtyUsed <= 0) {
             showToast("Please enter a valid whole number quantity.");
             return;
@@ -254,3 +282,17 @@ function initForms() {
         refreshSystemData();
     });
 }
+
+
+
+function isValidPersonName(name) {
+    if (!name) return false;
+
+    const cleanName = name.trim().replace(/\s+/g, " ");
+
+    // Letters only, with spaces, hyphens and apostrophes allowed
+    const namePattern = /^\p{L}+(?:[ '-]\p{L}+)*$/u;
+
+    return namePattern.test(cleanName);
+}
+

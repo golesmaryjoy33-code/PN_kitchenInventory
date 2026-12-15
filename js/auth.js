@@ -438,11 +438,21 @@ function initPasswordToggles() {
 
         const confirm = document.getElementById("signupConfirm").value;
 
-        // Validate name
-        if (!name) {
-            errorBox.textContent = "Please enter your full name.";
-            return;
-        }
+        // Validate full name
+const nameInput = document.getElementById("signupName");
+
+if (!name) {
+    errorBox.textContent = "Please enter your full name.";
+    nameInput.focus();
+    return;
+}
+
+if (!isValidPersonName(name)) {
+    errorBox.textContent =
+        "Invalid full name. Use letters only. Numbers and special characters are not allowed.";
+    nameInput.focus();
+    return;
+}
 
 // Validate email format
 if (!validateEmail(email)) {
@@ -451,18 +461,24 @@ if (!validateEmail(email)) {
     return;
 }
 
-        // Validate password
-        if (password.length < 6) {
-            errorBox.textContent =
-                "Password must be at least 6 characters.";
-            return;
-        }
+       
+       
+// VALIDATE STRONG PASSWORD
+const strongPasswordPattern =
+    /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/;
 
-        // Confirm password
-        if (password !== confirm) {
-            errorBox.textContent = "Passwords do not match.";
-            return;
-        }
+if (!strongPasswordPattern.test(password)) {
+    errorBox.textContent =
+        "Weak password! Use at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character.";
+    document.getElementById("signupPassword").focus();
+    return;
+}
+// CONFIRM PASSWORD
+if (password !== confirm) {
+    errorBox.textContent = "Passwords do not match.";
+    return;
+}
+
 
         // Check if username is already registered
         const users = getUsers();
@@ -576,4 +592,14 @@ document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("password").value = "";
 
 });
+
+// VALIDATE PERSONAL NAMES
+function isValidPersonName(name) {
+    const cleanName = String(name || "").trim().replace(/\s+/g, " ");
+
+    // Allows letters, spaces, hyphens, and apostrophes
+    const namePattern = /^[\p{L}]+(?:[ '-][\p{L}]+)*$/u;
+
+    return namePattern.test(cleanName);
+}
 

@@ -144,3 +144,29 @@ function resetAllData() {
         alert("Unable to reset the data. Please check the browser console.");
     }
 }
+
+window.resetDeliveries = function () {
+    const confirmed = confirm(
+        "Are you sure you want to delete ALL delivery receipts?\n\n" +
+        "This action cannot be undone."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        // Empty the delivery records
+        deliveries = [];
+
+        // Save the empty records to localStorage
+        saveDeliveries();
+
+        alert("All delivery receipts have been successfully reset!");
+
+        // Reload the page to refresh all dashboard displays
+        window.location.reload();
+
+    } catch (error) {
+        console.error("Delivery reset error:", error);
+        alert("Unable to reset delivery records. Please check the browser console.");
+    }
+};
