@@ -146,6 +146,9 @@
     <!-- MAIN APP DASHBOARD -->
     <div class="app" id="dashboardApp" style="display: none;">
 
+
+
+
       
 
       <!--sidebar menu-->
@@ -365,6 +368,7 @@
                             <div class="panel-heading">
                                 <h3>🚚 Recent Suki Deliveries</h3>
                                 <button type="button" onclick="switchView('deliveries')" class="text-button">View All →</button>
+                            
                             </div>
                             <div id="dashboardDeliveriesList" class="compact-list"></div>
                         </div>
@@ -457,6 +461,10 @@
                             <h2>Suki Deliveries & Receipt Logging</h2>
                             <p style="color: var(--muted); font-size: 12px;">Log supplier receipts upon delivery. Stock and weekly reports update automatically.</p>
                         </div>
+                            <button type="button" onclick="resetDeliveries()"
+                             style="background: #dc2626; color: white; padding: 10px 15px; border-radius: 6px;">
+                                    Reset All Delivery Receipts
+                                    </button>
                         <button type="button" class="btn-accent-delivery" onclick="openDeliveryModal()">+ Log Delivery Receipt</button>
                     </div>
 

@@ -76,3 +76,18 @@
 .sidebar.collapsed .logout-button::first-letter {
     font-size: 20px;
 }
+
+.reset-all-btn {
+    background: #dc2626;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.reset-all-btn:hover {
+    background: #b91c1c;
+}

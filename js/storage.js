@@ -80,6 +80,8 @@ function getSavedDeliveries() {
 }
 function saveDeliveries() { localStorage.setItem(DELIVERIES_KEY, JSON.stringify(deliveries)); }
 
+
+
 function getSavedUsageLogs() {
     try { return JSON.parse(localStorage.getItem(USAGE_LOGS_KEY)) || []; }
     catch { return []; }
@@ -113,3 +115,32 @@ let menu24 = getSavedMenu24();
 let deliveries = getSavedDeliveries();
 let usageLogs = getSavedUsageLogs();
 let weeklyBudget = getSavedWeeklyBudget();
+
+
+
+function resetAllData() {
+    const confirmed = confirm(
+        "Are you sure you want to reset ALL kitchen inventory data?\n\n" +
+        "Inventory, suppliers, delivery receipts, usage logs, menus, " +
+        "and weekly budget will return to their default values."
+    );
+
+    if (!confirmed) return;
+
+    try {
+        localStorage.removeItem(INVENTORY_KEY);
+        localStorage.removeItem(SUPPLIERS_KEY);
+        localStorage.removeItem(DELIVERIES_KEY);
+        localStorage.removeItem(USAGE_LOGS_KEY);
+        localStorage.removeItem(WEEKLY_BUDGET_KEY);
+        localStorage.removeItem(MENU_1_3_KEY);
+        localStorage.removeItem(MENU_2_4_KEY);
+
+        alert("Kitchen inventory data has been reset!");
+
+        window.location.reload();
+    } catch (error) {
+        console.error("Reset error:", error);
+        alert("Unable to reset the data. Please check the browser console.");
+    }
+}
